@@ -5,7 +5,7 @@
  * Version: 0.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
- * Author: Mr. Sketch Book
+ * Author: Queue Doctor contributors
  * License: GPL-2.0-or-later
  * Text Domain: wp-queue-doctor
  */
