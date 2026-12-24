@@ -2,6 +2,8 @@
 
 A small, privacy-conscious read-only diagnostic for WordPress sites using Action Scheduler. Find storage pressure and which hooks dominate recent actions or logs, before making any destructive database changes.
 
+**If your `actionscheduler_logs` or `actionscheduler_actions` table keeps growing**, start here. Queue Doctor helps you inspect the problem before treating a database size alert as a reason to delete records or run repair SQL.
+
 ## What makes this different?
 
 The existing Action Scheduler admin and WP-CLI tools are excellent for managing jobs. Queue Doctor does not replace them or attempt to fix the database. It combines a metadata-only storage snapshot with bounded samples of recent action and log attribution, and exports a portable JSON report. Compare exports across two times using the included offline Python tool.
@@ -33,6 +35,18 @@ If metadata or samples cannot be read, the plugin reports unavailable values and
 
 ## Diagnose safely
 
+### A worked example (synthetic data)
+
+Suppose a database is running out of space and the log table grows much faster than the other Action Scheduler tables. A first snapshot shows an estimated 240 MB for logs; a second snapshot from the same site shows 310 MB. A recurring `example_sync_catalog` hook dominates the newest log sample.
+
+1. Compare the two snapshots to identify which table grew in the interval.
+2. Check the actual action status and log history for that hook using **Tools → Scheduled Actions** (or the Action Scheduler screen provided by your plugin).
+3. Determine whether normal workload, repeated errors, or delayed housekeeping explains the pattern. The sample alone cannot establish causation.
+4. Review the responsible plugin's official guidance. Make a verified backup before performing any cleanup using supported tools.
+
+These numbers and hook names are invented for demonstration. Queue Doctor does not automatically repair, truncate or optimize tables.
+
+
 Check which plugin owns a repeated failed or overdue hook; examine its scheduled action logs in the native screen, rather than guessing from the hook name. Investigate timeouts, runner health, plugin defects and backlog before cleaning. Keep current Action Scheduler versions and consult the vendor's documented tooling. Back up and verify your backup before deletion, repair or optimization. Queue Doctor intentionally does not perform these operations.
 
 Sources:
@@ -54,4 +68,4 @@ Tests exercise pure aggregation, query shapes, missing tables, errors, and resto
 
 Version 0.1.0 is a first public candidate. Report only verified limitations and reproducible findings. GPL-2.0-or-later. Independent project, not affiliated with WooCommerce or WordPress.
 
-The CI workflow also defines a disposable real WordPress + MySQL + Action Scheduler integration check. Until that job runs successfully, do not represent compatibility with a real production instance as verified.
+A disposable WordPress + MySQL + Action Scheduler integration check has passed in [GitHub Actions](https://github.com/abhijeetagawane/wp-queue-doctor/actions/runs/51671701373). This is evidence for the tested environment, not a guarantee of compatibility with every production site or plugin.
