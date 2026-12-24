@@ -1,0 +1,55 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.2', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - run: php -l wp-queue-doctor.php && php -l includes/snapshot.php && php tests/test_snapshot.php
+      - run: python3 -m unittest discover -s tests -p 'test_*.py'
+  wordpress-integration:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: localci
+          MYSQL_DATABASE: wpqd_test
+          MYSQL_USER: wpqd_ci
+          MYSQL_PASSWORD: localci
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+        ports:
+          - 3306:3306
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+      - name: Install disposable WordPress
+        run: |
+          curl --fail --location --silent --show-error https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /tmp/wp-cli.phar
+          mkdir /tmp/wpqd-test
+          php /tmp/wp-cli.phar core download --path=/tmp/wpqd-test
+          php /tmp/wp-cli.phar config create --path=/tmp/wpqd-test --dbname=wpqd_test --dbuser=wpqd_ci --dbpass=localci --dbhost=127.0.0.1:3306
+          php /tmp/wp-cli.phar core install --path=/tmp/wpqd-test --url=https://example.test --title="Queue Doctor test" --admin_user=wpqdadmin --admin_password=local-disposable-only --admin_email=test@example.test --skip-email
+          php /tmp/wp-cli.phar plugin install action-scheduler --activate --path=/tmp/wpqd-test
+          mkdir /tmp/wpqd-test/wp-content/plugins/wp-queue-doctor
+          cp -R wp-queue-doctor.php includes /tmp/wpqd-test/wp-content/plugins/wp-queue-doctor/
+          php /tmp/wp-cli.phar plugin activate wp-queue-doctor --path=/tmp/wpqd-test
+      - name: Test database integration
+        env:
+          WPQD_CI_DISPOSABLE: '1'
+        run: php /tmp/wp-cli.phar eval-file "$GITHUB_WORKSPACE/tests/test_wordpress.php" --path=/tmp/wpqd-test
