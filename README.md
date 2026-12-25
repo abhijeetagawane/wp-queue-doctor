@@ -14,12 +14,12 @@ WordPress 6.2+, PHP 7.4+, MySQL/MariaDB, and Action Scheduler with the standard 
 
 ## Install and use
 
-1. Download the repository ZIP and ensure the plugin folder is named `wp-queue-doctor`.
-2. In WordPress, go to Plugins → Add New → Upload Plugin and upload a ZIP containing that folder. Activate on staging first.
+1. Download the [ready-to-install plugin ZIP (v0.1.0 preview)](https://github.com/abhijeetagawane/wp-queue-doctor/releases/download/v0.1.0/WP-Queue-Doctor-0.1.0-install.zip). No renaming or unpacking required. See the [release notes and checksum](https://github.com/abhijeetagawane/wp-queue-doctor/releases/tag/v0.1.0).
+2. In WordPress, go to Plugins → Add New → Upload Plugin and upload that ZIP. Activate on staging first.
 3. Open Tools → Queue Doctor.
 4. Review the table sizes, recent failed hooks, overdue pending sample, and most frequent recently logged hooks.
 5. Download a fresh JSON snapshot, save privately, then capture again after an interval.
-6. Compare using Python 3.9+:
+6. For the optional offline comparison tool, download or clone the full source repository (the install ZIP contains only the plugin). Compare using Python 3.9+:
 
 ```sh
 python3 tools/compare.py earlier.json later.json
