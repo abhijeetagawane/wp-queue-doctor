@@ -1,0 +1,64 @@
+{
+  "format": "wp-queue-doctor/1",
+  "captured_utc": "2026-01-01T09:00:00+00:00",
+  "sample_limit": 1500,
+  "tables": {
+    "actionscheduler_actions": {
+      "engine": "InnoDB",
+      "estimated_rows": 42000,
+      "data_bytes": 75497472,
+      "index_bytes": 25165824
+    },
+    "actionscheduler_logs": {
+      "engine": "InnoDB",
+      "estimated_rows": 330000,
+      "data_bytes": 201326592,
+      "index_bytes": 50331648
+    },
+    "actionscheduler_claims": {
+      "engine": "InnoDB",
+      "estimated_rows": 3,
+      "data_bytes": 16384,
+      "index_bytes": 16384
+    },
+    "actionscheduler_groups": {
+      "engine": "InnoDB",
+      "estimated_rows": 8,
+      "data_bytes": 16384,
+      "index_bytes": 16384
+    }
+  },
+  "actions": {
+    "sampled": 1500,
+    "statuses": {
+      "complete": 1450,
+      "failed": 20,
+      "pending": 30
+    },
+    "overdue_pending": 4,
+    "oldest_sampled_overdue_utc": "2026-01-01T07:00:00+00:00",
+    "hooks": [
+      {
+        "hook": "example_sync_catalog",
+        "sampled": 1500,
+        "failed": 20,
+        "overdue_pending": 4
+      }
+    ]
+  },
+  "logs": {
+    "sampled": 1500,
+    "missing_action": 50,
+    "hooks": [
+      {
+        "hook": "example_sync_catalog",
+        "sampled_logs": 1000
+      },
+      {
+        "hook": "example_cleanup",
+        "sampled_logs": 450
+      }
+    ]
+  },
+  "warnings": []
+}
